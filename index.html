@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DICOM Dodgers — Dicom Dodger</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0a0a1a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: monospace; }
+    canvas { border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+    .info { color: rgba(255,255,255,0.3); font-size: 11px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="800" height="500"></canvas>
+  <div class="info">Vibe Hackathon 2025 · Team 01 · DICOM Dodgers</div>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+
+// DICOM Dodger — dodge incoming DICOM parse errors, shoot them down
+const C = {W:800,H:500,SPEED:3,SPAWN:60,BULLET_SPEED:8,FIRE_RATE:12};
+let state={phase:'start',score:0,hi:+(localStorage.getItem('dd-hi')||0),player:{x:380,y:430,w:40,h:30},bullets:[],enemies:[],particles:[],frame:0,cd:0};
+const keys={};
+window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '&&state.phase==='start'){state.phase='playing';}if(e.key==='r'&&state.phase==='gameover')reset();e.preventDefault();});
+window.addEventListener('keyup',e=>{keys[e.key]=false;});
+function reset(){state={...state,phase:'playing',score:0,bullets:[],enemies:[],particles:[],frame:0,cd:0,player:{x:380,y:430,w:40,h:30}};}
+function update(){
+  if(state.phase!=='playing')return;
+  state.frame++;
+  const spd=4+Math.floor(state.score/200)*0.5;
+  if(keys['ArrowLeft']&&state.player.x>10)state.player.x-=5;
+  if(keys['ArrowRight']&&state.player.x<C.W-50)state.player.x+=5;
+  if((keys[' ']||keys['ArrowUp'])&&state.cd<=0){
+    state.bullets.push({x:state.player.x+18,y:state.player.y,alive:true});
+    state.cd=C.FIRE_RATE;
+  }
+  if(state.cd>0)state.cd--;
+  if(state.frame%Math.max(20,C.SPAWN-Math.floor(state.score/100)*3)===0){
+    state.enemies.push({x:Math.random()*(C.W-60)+10,y:-30,w:50,h:20,speed:spd,alive:true,label:['PARSE_ERR','NULL_REF','OVERFLOW','CORRUPT','TIMEOUT'][Math.floor(Math.random()*5)]});
+  }
+  state.bullets.forEach(b=>{if(b.alive)b.y-=C.BULLET_SPEED;if(b.y<0)b.alive=false;});
+  state.enemies.forEach(e=>{if(e.alive){e.y+=e.speed;if(e.y>C.H+10)e.alive=false;}});
+  // Collisions
+  state.bullets.forEach(b=>{state.enemies.forEach(e=>{if(b.alive&&e.alive&&b.x>e.x&&b.x<e.x+e.w&&b.y>e.y&&b.y<e.y+e.h){b.alive=false;e.alive=false;state.score+=10;for(let i=0;i<6;i++)state.particles.push({x:e.x+e.w/2,y:e.y+e.h/2,vx:(Math.random()-0.5)*4,vy:(Math.random()-2)*3,life:30,color:'#e55b3c'});}});});
+  state.enemies.forEach(e=>{if(e.alive&&e.y+e.h>state.player.y&&e.y<state.player.y+state.player.h&&e.x+e.w>state.player.x&&e.x<state.player.x+state.player.w){if(state.score>state.hi){state.hi=state.score;localStorage.setItem('dd-hi',state.hi);}state.phase='gameover';}});
+  state.particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life--;});
+  state.bullets=state.bullets.filter(b=>b.alive);
+  state.enemies=state.enemies.filter(e=>e.alive);
+  state.particles=state.particles.filter(p=>p.life>0);
+}
+function draw(ctx){
+  ctx.fillStyle='#0a0a1a';ctx.fillRect(0,0,C.W,C.H);
+  // Stars
+  ctx.fillStyle='rgba(255,255,255,0.3)';
+  for(let i=0;i<50;i++){const s=(state.frame+i*7)%C.H;ctx.fillRect((i*73)%C.W,s,1,1);}
+  if(state.phase==='start'){
+    ctx.fillStyle='#e55b3c';ctx.font='bold 48px monospace';ctx.textAlign='center';ctx.fillText('DICOM DODGER',C.W/2,180);
+    ctx.fillStyle='#aaa';ctx.font='18px monospace';ctx.fillText('← → to move  SPACE to fire',C.W/2,240);
+    ctx.fillText('Dodge DICOM parse errors crashing your PACS',C.W/2,280);
+    ctx.fillStyle='#e55b3c';ctx.font='22px monospace';ctx.fillText('▶  PRESS SPACE TO START',C.W/2,360);
+    ctx.fillStyle='#666';ctx.font='14px monospace';ctx.fillText(`High Score: ${state.hi}`,C.W/2,420);
+    return;
+  }
+  if(state.phase==='gameover'){
+    ctx.fillStyle='#e55b3c';ctx.font='bold 42px monospace';ctx.textAlign='center';ctx.fillText('SYSTEM CRASH',C.W/2,180);
+    ctx.fillStyle='#aaa';ctx.font='22px monospace';ctx.fillText(`Score: ${state.score}`,C.W/2,250);
+    if(state.score>=state.hi)ctx.fillText('NEW HIGH SCORE!',C.W/2,290);
+    ctx.fillStyle='#e55b3c';ctx.font='20px monospace';ctx.fillText('Press R to restart',C.W/2,360);
+    return;
+  }
+  // Player
+  ctx.fillStyle='#e55b3c';ctx.fillRect(state.player.x,state.player.y,state.player.w,state.player.h);
+  ctx.fillStyle='white';ctx.fillRect(state.player.x+16,state.player.y-10,8,10);
+  // Bullets
+  ctx.fillStyle='#ffff00';state.bullets.forEach(b=>ctx.fillRect(b.x-2,b.y,4,10));
+  // Enemies
+  state.enemies.forEach(e=>{
+    ctx.fillStyle='rgba(220,50,50,0.85)';ctx.fillRect(e.x,e.y,e.w,e.h);
+    ctx.fillStyle='white';ctx.font='9px monospace';ctx.textAlign='left';ctx.fillText(e.label,e.x+3,e.y+13);
+  });
+  // Particles
+  state.particles.forEach(p=>{ctx.globalAlpha=p.life/30;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);});
+  ctx.globalAlpha=1;
+  // HUD
+  ctx.fillStyle='white';ctx.font='bold 18px monospace';ctx.textAlign='left';ctx.fillText(`SCORE: ${state.score}`,10,25);
+  ctx.textAlign='right';ctx.fillText(`BEST: ${state.hi}`,C.W-10,25);
+}
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  function loop() {
+    if(typeof update === 'function') update();
+    if(typeof draw === 'function') draw(ctx);
+    requestAnimationFrame(loop);
+  }
+  loop();
+  </script>
+</body>
+</html>

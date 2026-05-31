@@ -1,0 +1,59 @@
+{
+  "schema": "vibe-hackathon-submission-v1",
+  "team": {
+    "name": "DICOM Dodgers",
+    "contact_email": "team@dicomdodgers.dev",
+    "members": [
+      {
+        "name": "Alex Chen",
+        "role": "Lead Developer"
+      },
+      {
+        "name": "Maya Rodriguez",
+        "role": "Design + Prompting"
+      }
+    ],
+    "github_org": "georgezero"
+  },
+  "project": {
+    "name": "DICOM Dodgers \u2014 Dicom Dodger",
+    "summary": "Dodge incoming DICOM parsing errors before they crash your radiologist workflow. A fast-paced arcade shooter built with HTML5 Canvas \u2014 entirely developed with Claude Code.",
+    "demo_url": "https://georgezero.github.io/vibe-hackathon-alpha-team-01-dicom-dodger",
+    "github_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-01-dicom-dodger",
+    "screenshot_url": "https://picsum.photos/seed/dicom-dodger/800/500",
+    "target_users": [
+      "radiologists",
+      "PACS admins",
+      "medical imaging developers"
+    ],
+    "tags": [
+      "game",
+      "DICOM",
+      "arcade",
+      "medical imaging"
+    ]
+  },
+  "repo": {
+    "license": "MIT",
+    "agents_md_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-01-dicom-dodger/blob/main/AGENTS.md",
+    "readme_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-01-dicom-dodger/blob/main/README.md",
+    "env_example": "https://github.com/georgezero/vibe-hackathon-alpha-team-01-dicom-dodger/blob/main/.env.example",
+    "install": "npm install",
+    "run": "npm run dev",
+    "test": "open index.html in browser and play through one game cycle",
+    "sample_data": "See sample-data/game-states.json for example state snapshots. No real patient data."
+  },
+  "agentic_dev": {
+    "harnesses": [
+      "Claude Code"
+    ],
+    "models": [
+      "claude-opus-4-5"
+    ],
+    "budget_tier": "api_10_to_50",
+    "estimated_human_hours": 8,
+    "estimated_agent_hours": 32,
+    "prompt_notes_url": "https://github.com/georgezero/vibe-hackathon-alpha-team-01-dicom-dodger/blob/main/docs/prompts.md",
+    "known_limitations": "Mobile touch controls not implemented. Only tested in Chrome and Firefox."
+  }
+}
